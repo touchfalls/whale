@@ -937,20 +937,6 @@ a.info-value:hover {
     justify-self: start;
 }
 
-.theme-toggle {
-    position: fixed;
-    right: 12px;
-    bottom: 12px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--edge-2);
-    background: var(--bg-3);
-    color: var(--ink);
-    cursor: pointer;
-    z-index: 50;
-}
-
 /* Светлая тема и цветные акценты переопределяют только токены */
 :root[data-theme="light"] {
     --bg: #f3f5f8;
@@ -986,17 +972,6 @@ a.info-value:hover {
 }
 
 /* Копирование IP, график онлайна, кнопка языка */
-.ip-copy {
-    font: inherit;
-    font-family: var(--mono);
-    color: var(--ink);
-    background: none;
-    border: 0;
-    padding: 0;
-    cursor: pointer;
-    text-decoration: underline dotted;
-}
-
 .mc-history {
     margin-bottom: 12px;
 }
@@ -1023,14 +998,8 @@ a.info-value:hover {
     fill: var(--bad);
 }
 
-.lang-toggle {
-    right: 52px;
-    font-size: 10px;
-    font-weight: 600;
-}
-
-/* Главная страница */
-:root.home {
+/* Общая палитра главной и страницы сервера */
+:root:is(.home, .server-page) {
     color-scheme: dark;
     --bg: #151515;
     --bg-2: #1e1e1e;
@@ -1045,7 +1014,7 @@ a.info-value:hover {
     --shadow: none;
 }
 
-:root.home[data-theme="light"] {
+:root:is(.home, .server-page)[data-theme="light"] {
     color-scheme: light;
     --bg: #f8f8f8;
     --bg-2: #fff;
@@ -1057,20 +1026,20 @@ a.info-value:hover {
     --shadow: none;
 }
 
-.home .container {
+:is(.home, .server-page) .container {
     max-width: 848px;
     padding-top: 16px;
 }
 
-.home :focus-visible {
+:is(.home, .server-page) :focus-visible {
     outline-color: var(--ink);
 }
 
-.home .btn--accent {
+:is(.home, .server-page) .btn--accent {
     color: var(--bg);
 }
 
-.home .btn--accent:hover:not(:disabled) {
+:is(.home, .server-page) .btn--accent:hover:not(:disabled) {
     background: color-mix(in oklab, var(--accent) 84%, var(--bg));
 }
 
@@ -1292,5 +1261,124 @@ a.info-value:hover {
 
     .landing-address .landing-action {
         margin-top: 10px;
+    }
+}
+
+.server-heading {
+    padding-block: clamp(32px, 6vh, 60px) 24px;
+}
+
+.server-summary,
+.server-card {
+    border-radius: 24px;
+}
+
+.server-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px 20px;
+    margin-bottom: 12px;
+    background: var(--bg-3);
+}
+
+.server-summary code {
+    font: 600 15px var(--mono);
+    overflow-wrap: anywhere;
+}
+
+.server-summary #copy-status {
+    margin-bottom: 0;
+}
+
+.server-state {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+}
+
+.server-summary .mc-players {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.server-summary .mc-players:empty,
+.server-form #ap-captcha:empty {
+    display: none;
+}
+
+.server-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.server-aside {
+    display: grid;
+    gap: 12px;
+}
+
+.server-card .win-title {
+    font-size: 20px;
+}
+
+.server-card .win-head .win-desc {
+    margin: 4px 0 0;
+}
+
+.server-form label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.server-form .wl-input {
+    margin-bottom: 4px;
+    min-height: 44px;
+}
+
+.server-form .btn {
+    width: 100%;
+}
+
+.server-form .win-desc {
+    margin-bottom: 0;
+}
+
+.server-form a, .server-telegram {
+    text-decoration: underline;
+}
+
+.server-telegram {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+}
+
+#ap-status {
+    margin: 8px 0 0;
+    color: var(--ink);
+}
+
+#ap-status:empty {
+    margin: 0;
+}
+
+#discord-counts:not([hidden]) {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 640px) {
+    .server-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .server-summary {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .server-summary .landing-action {
+        grid-column: 1 / -1;
     }
 }

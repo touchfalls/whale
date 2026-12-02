@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="server-page">
 
 <head>
     <meta charset="UTF-8">
@@ -28,85 +28,97 @@
 
 <body>
     <noscript><div><img src="https://mc.yandex.ru/watch/114267165" hidden alt=""></div></noscript>
-    <main class="container">
-        <div class="dash">
-            <section class="win">
-                <header class="win-head">
-                    <h1 class="win-title">seven-eleven</h1>
-                </header>
-                <div class="win-body">
-                    <p class="win-desc" data-i18n="desc">private minecraft server for friends and friends of their friends</p>
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label" data-i18n="status">status</span>
-                            <span id="mc-status" class="status-badge status-checking">[checking...]</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">ip</span>
-                            <button class="ip-copy" id="ip-copy" type="button">play.curlz.xyz</button>
-                        </div>
-                    </div>
-                    <div class="mc-players" id="mc-players"></div>
-                    <a href="/" class="btn" data-i18n="back">← back</a>
+    <div class="container">
+        <header class="topbar">
+            <nav class="topbar-links" aria-label="Home">
+                <a href="/">← touchfalls</a>
+            </nav>
+            <div class="topbar-settings">
+                <button class="topbar-button" id="language-toggle" type="button" aria-label="Switch to Russian">RU</button>
+                <button class="topbar-button" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">◐</button>
+            </div>
+        </header>
+
+        <main>
+            <div class="landing-heading server-heading">
+                <h1>seven-eleven</h1>
+                <p data-i18n="desc">Private Minecraft server for friends and friends of friends</p>
+            </div>
+
+            <section class="win server-summary" aria-labelledby="server-summary-heading">
+                <div>
+                    <h2 class="win-title" id="server-summary-heading" data-i18n="serverAddress">Server address</h2>
+                    <code id="server-address">play.curlz.xyz</code>
+                    <p class="win-desc" id="copy-status" role="status"></p>
                 </div>
+                <div class="server-state">
+                    <span class="info-label" data-i18n="status">Status</span>
+                    <span id="mc-status" class="status-badge status-checking" data-i18n="checking" role="status">Checking…</span>
+                </div>
+                <button class="btn landing-action" id="ip-copy" type="button" data-i18n="copyAddress">Copy address</button>
+                <div class="mc-players" id="mc-players"></div>
             </section>
 
-            <section class="win">
-                <header class="win-head">
-                    <h2 class="win-title" data-i18n="apply">apply</h2>
-                </header>
-                <div class="win-body">
-                    <p class="win-desc" data-i18n="applyDesc">the application goes straight to the admin's telegram</p>
-                    <form class="lb-form ym-disable-submit" id="ap-form" method="post">
-                        <input class="wl-input ym-disable-keys" name="nick" data-i18n-ph="nick" placeholder="minecraft nick" maxlength="16"
+            <div class="server-layout">
+                <section class="win server-card">
+                    <header class="win-head">
+                        <h2 class="win-title" data-i18n="apply">Whitelist application</h2>
+                        <p class="win-desc" data-i18n="applyDesc">Your application goes to the server admin in Telegram.</p>
+                    </header>
+                    <form class="lb-form server-form ym-disable-submit" id="ap-form" method="post">
+                        <label for="ap-nick" data-i18n="nick">Minecraft nickname</label>
+                        <input class="wl-input ym-disable-keys" id="ap-nick" name="nick" maxlength="16"
                             pattern="[A-Za-z0-9_]{3,16}" autocomplete="off" required>
-                        <input class="wl-input ym-disable-keys" name="contact" data-i18n-ph="contact" placeholder="your telegram or discord"
-                            maxlength="100" autocomplete="off" required>
-                        <input class="wl-input ym-disable-keys" name="age" type="number" data-i18n-ph="age" placeholder="age (optional)" min="6" max="99">
-                        <textarea class="wl-input ym-disable-keys" name="ideas" data-i18n-ph="ideas" placeholder="a few words about you (optional)"
-                            maxlength="500" rows="2"></textarea>
-                        <button class="btn btn--accent" id="ap-submit" type="submit" data-i18n="send" disabled>send</button>
-                        <div id="ap-captcha"></div>
-                        <p class="win-desc" data-i18n="agree">by applying you agree to the rules below</p>
+                        <label for="ap-contact" data-i18n="contact">Telegram or Discord</label>
+                        <input class="wl-input ym-disable-keys" id="ap-contact" name="contact" maxlength="100" autocomplete="off" required>
+                        <label for="ap-age" data-i18n="age">Age (optional)</label>
+                        <input class="wl-input ym-disable-keys" id="ap-age" name="age" type="number" min="6" max="99">
+                        <label for="ap-ideas" data-i18n="ideas">A few words about you (optional)</label>
+                        <textarea class="wl-input ym-disable-keys" id="ap-ideas" name="ideas" maxlength="500" rows="2"></textarea>
+                        <p class="win-desc"><span data-i18n="agree">By applying, you agree to the</span> <a href="#server-rules" data-i18n="rulesLink">server rules</a>.</p>
                         <p class="win-desc" data-i18n="retention">Contact details, age and the message are cleared from the application database 90 days after a decision.</p>
+                        <div id="ap-captcha"></div>
+                        <button class="btn btn--accent landing-action" id="ap-submit" type="submit" data-i18n="send" disabled>Submit application</button>
                     </form>
-                    <noscript><p class="win-desc">Enable JavaScript or <a href="https://t.me/zqape">apply via Telegram</a>.</p></noscript>
+                    <noscript><p class="win-desc">Enable JavaScript to send the form.</p></noscript>
                     <p class="win-desc" id="ap-status" role="status"></p>
-                    <a href="https://t.me/zqape" class="win-desc" data-i18n="applyTelegram">Apply via Telegram</a>
-                </div>
-            </section>
+                    <a href="https://t.me/zqape" class="server-telegram" data-i18n="applyTelegram">Apply via Telegram</a>
+                </section>
 
-            <section class="win" id="discord-card" hidden>
-                <header class="win-head">
-                    <h2 class="win-title">discord</h2>
-                </header>
-                <div class="win-body">
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label" data-i18n="dcOnline">online</span>
-                            <span class="info-value" id="dc-online"></span>
+                <div class="server-aside">
+                    <section class="win server-card" id="server-rules" tabindex="-1">
+                        <header class="win-head">
+                            <h2 class="win-title" data-i18n="rulesTitle">Server rules</h2>
+                        </header>
+                        <ol class="srv-rules" id="srv-rules">
+                            <li>No griefing: don't break or steal other players' builds and items.</li>
+                            <li>No cheats, x-ray or exploiting bugs.</li>
+                            <li>Be respectful to everyone, no hate or spam in chat.</li>
+                            <li>Ask before building close to someone else's base.</li>
+                            <li>The admin's decisions can be appealed.</li>
+                        </ol>
+                    </section>
+                    <section class="win server-card" id="discord-card">
+                        <header class="win-head">
+                            <h2 class="win-title">Discord</h2>
+                        </header>
+                        <div class="info-grid" id="discord-counts" hidden>
+                            <div class="info-item">
+                                <span class="info-label" data-i18n="dcOnline">Online</span>
+                                <span class="info-value" id="dc-online"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label" data-i18n="dcMembers">Members</span>
+                                <span class="info-value" id="dc-members"></span>
+                            </div>
                         </div>
-                        <div class="info-item">
-                            <span class="info-label" data-i18n="dcMembers">members</span>
-                            <span class="info-value" id="dc-members"></span>
-                        </div>
-                    </div>
-                    <a href="https://discord.gg/XJTZtrzbRh" class="btn btn--accent" target="_blank"
-                        rel="noopener noreferrer" data-i18n="dcJoin">join discord ↗</a>
+                        <a href="https://discord.gg/XJTZtrzbRh" class="btn landing-action" target="_blank"
+                            rel="noopener noreferrer" data-i18n="dcJoin">Join Discord ↗</a>
+                    </section>
                 </div>
-            </section>
-
-            <section class="win">
-                <header class="win-head">
-                    <h2 class="win-title" data-i18n="rulesTitle">rules</h2>
-                </header>
-                <div class="win-body">
-                    <ol class="srv-rules" id="srv-rules"></ol>
-                </div>
-            </section>
-
-        </div>
-    </main>
+            </div>
+        </main>
+    </div>
 
     <script id="ap-turnstile" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async></script>
     <script src="/srv-info/app.js" defer></script>
