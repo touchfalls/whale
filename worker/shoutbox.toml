@@ -12,4 +12,4 @@ pattern = "shoutbox.curlz.xyz"
 custom_domain = true
 
 [triggers]
-crons = ["*/10 * * * *"]
+crons = ["*/10 * * * *", "17 3 * * *"]

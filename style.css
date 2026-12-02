@@ -73,6 +73,18 @@ img {
     max-width: 100%;
 }
 
+[hidden] {
+    display: none !important;
+}
+
+.srv-rules {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+}
+
 *:focus-visible {
     outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
     outline-offset: 2px;
@@ -85,14 +97,6 @@ img {
     max-width: 680px;
     margin: 0 auto;
     padding: 32px 16px 72px;
-}
-
-.topbar {
-    margin-bottom: 20px;
-}
-
-.topbar .links-list {
-    justify-content: center;
 }
 
 .dash {
@@ -271,52 +275,6 @@ a.info-value:hover {
 }
 
 /* ==========================================================================
-   6. ОКНО [links]: КВАДРАТНЫЕ ИКОНКИ
-   ========================================================================== */
-.links-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.link-tile {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    background: var(--bg-2);
-    border: 1px solid var(--edge-0);
-    box-shadow: var(--shadow);
-    color: var(--ink-2);
-    transition: transform var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
-}
-
-.link-tile svg {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
-}
-
-.link-tile img,
-.link-custom-icon-img {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-}
-
-.link-custom-icon-text {
-    font-size: 18px;
-    line-height: 1;
-}
-
-.link-tile:hover {
-    transform: translateY(-2px);
-    color: var(--brand-color, var(--ink));
-    background: color-mix(in oklab, var(--brand-color, #fff) 14%, transparent);
-}
-
-/* ==========================================================================
    7. ОКНО [proj]: КАРТОЧКИ ПРОЕКТОВ MODRINTH
    ========================================================================== */
 .projects-container {
@@ -456,13 +414,13 @@ a.info-value:hover {
 }
 
 .pack-link--modrinth {
-    border-color: rgba(27, 217, 106, 0.25);
-    background: rgba(27, 217, 106, 0.05);
+    border-color: var(--edge-2);
+    background: rgb(var(--ov) / 0.04);
 }
 
 .pack-link--modrinth:hover {
-    border-color: #1bd96a;
-    background: rgba(27, 217, 106, 0.09);
+    border-color: var(--muted);
+    background: rgb(var(--ov) / 0.07);
 }
 
 .pack-link-title,
@@ -490,7 +448,7 @@ a.info-value:hover {
 }
 
 .pack-link--modrinth .pack-link-action {
-    color: #1bd96a;
+    color: var(--accent);
 }
 
 .changelog-toggle[aria-expanded="true"] {
@@ -562,21 +520,8 @@ a.info-value:hover {
     font-size: 11px;
     font-weight: 600;
     text-transform: capitalize;
-}
-
-.version-type-release {
-    color: #56e58f;
-    background: rgba(27, 217, 106, 0.12);
-}
-
-.version-type-beta {
-    color: #f5c451;
-    background: rgba(245, 196, 81, 0.12);
-}
-
-.version-type-alpha {
-    color: #ff7770;
-    background: rgba(255, 59, 48, 0.12);
+    color: var(--ink-2);
+    background: rgb(var(--ov) / 0.08);
 }
 
 .changelog-meta {
@@ -627,7 +572,7 @@ a.info-value:hover {
 }
 
 .changelog-body a {
-    color: #1bd96a;
+    color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 0.16em;
 }
@@ -656,7 +601,7 @@ a.info-value:hover {
 
 .changelog-body blockquote {
     padding-left: 12px;
-    border-left: 3px solid rgba(27, 217, 106, 0.45);
+    border-left: 3px solid var(--edge-2);
     color: var(--muted);
 }
 
@@ -1082,4 +1027,270 @@ a.info-value:hover {
     right: 52px;
     font-size: 10px;
     font-weight: 600;
+}
+
+/* Главная страница */
+:root.home {
+    color-scheme: dark;
+    --bg: #151515;
+    --bg-2: #1e1e1e;
+    --bg-3: #262626;
+    --ink: #f7f7f7;
+    --ink-2: #d6d6d6;
+    --muted: #ababab;
+    --accent: var(--ink);
+    --good: var(--ink);
+    --warn: var(--muted);
+    --bad: var(--ink-2);
+    --shadow: none;
+}
+
+:root.home[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f8f8f8;
+    --bg-2: #fff;
+    --bg-3: #ebebeb;
+    --ink: #171717;
+    --ink-2: #343434;
+    --muted: #595959;
+    --accent: var(--ink);
+    --shadow: none;
+}
+
+.home .container {
+    max-width: 848px;
+    padding-top: 16px;
+}
+
+.home :focus-visible {
+    outline-color: var(--ink);
+}
+
+.home .btn--accent {
+    color: var(--bg);
+}
+
+.home .btn--accent:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--accent) 84%, var(--bg));
+}
+
+.topbar,
+.topbar-links,
+.topbar-settings {
+    display: flex;
+    align-items: center;
+}
+
+.topbar {
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--edge-1);
+}
+
+.topbar-links {
+    flex-wrap: wrap;
+    column-gap: clamp(8px, 3vw, 24px);
+}
+
+.topbar-links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.topbar-links a:hover {
+    text-decoration: underline;
+}
+
+.topbar-settings {
+    gap: 4px;
+}
+
+.topbar-button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--edge-1);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.topbar-button:hover {
+    background: var(--bg-3);
+}
+
+#theme-toggle {
+    font-size: 18px;
+}
+
+.landing-heading {
+    padding-block: clamp(48px, 8vh, 86px) 28px;
+    text-align: center;
+}
+
+.landing-heading h1 {
+    font-size: clamp(52px, 11vw, 100px);
+    line-height: 1.02;
+    letter-spacing: -0.07em;
+}
+
+.landing-heading p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: clamp(16px, 2.5vw, 20px);
+}
+
+.landing-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.landing-card {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 246px;
+    padding: clamp(20px, 3.4vw, 30px);
+    border-radius: 28px;
+    background: var(--bg-3);
+}
+
+.landing-card--pack {
+    color: var(--bg);
+    background: var(--ink);
+}
+
+.landing-card h2 {
+    font-size: clamp(28px, 5vw, 38px);
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+}
+
+.landing-description {
+    margin: 8px 0 16px;
+    color: var(--ink-2);
+}
+
+.landing-card--pack .landing-description,
+.landing-card--pack .landing-downloads span {
+    color: color-mix(in oklab, var(--bg) 80%, var(--ink));
+}
+
+.landing-downloads:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 9px;
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+
+.landing-downloads strong {
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.landing-action {
+    min-height: 46px;
+    border-radius: 999px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.landing-card .landing-action {
+    margin-top: auto;
+}
+
+.landing-card--pack .landing-action {
+    color: var(--ink);
+    background: var(--bg);
+}
+
+.landing-card--pack .landing-action:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--bg) 88%, var(--ink));
+}
+
+.landing-card--pack .landing-action:focus-visible {
+    outline-color: var(--bg);
+}
+
+.landing-address {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
+    margin: 12px 0 clamp(28px, 6vw, 62px);
+    border-radius: 24px;
+}
+
+.landing-address code {
+    font: 600 15px var(--mono);
+    overflow-wrap: anywhere;
+}
+
+.landing-address .win-desc {
+    margin: 3px 0 0;
+}
+
+#copy-status {
+    grid-column: 1 / -1;
+    color: var(--ink);
+}
+
+#copy-status:empty {
+    margin: 0;
+}
+
+.more > summary {
+    cursor: pointer;
+    padding-block: 4px;
+}
+
+.more-content {
+    gap: 20px;
+    margin-top: 14px;
+}
+
+.more-content > .win {
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--edge-1);
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+}
+
+@media (max-width: 600px) {
+    .landing-heading {
+        padding-block: 30px 22px;
+    }
+
+    .landing-grid,
+    .home .sb-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .landing-card {
+        min-block-size: 0;
+        padding: 18px;
+    }
+
+    .landing-address {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 400px) {
+    .landing-address {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .landing-address .landing-action {
+        margin-top: 10px;
+    }
 }

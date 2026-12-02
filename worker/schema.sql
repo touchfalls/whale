@@ -7,13 +7,6 @@ CREATE TABLE IF NOT EXISTS shouts (
 );
 CREATE INDEX IF NOT EXISTS shouts_ip_ts ON shouts (ip_hash, ts);
 
-CREATE TABLE IF NOT EXISTS visits (
-    day TEXT NOT NULL,
-    ip_hash TEXT NOT NULL,
-    hits INTEGER NOT NULL DEFAULT 1,
-    PRIMARY KEY (day, ip_hash)
-);
-
 CREATE TABLE IF NOT EXISTS applications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nick TEXT NOT NULL,

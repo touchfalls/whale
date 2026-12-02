@@ -1,45 +1,95 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="home">
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'none';
+        script-src 'self' https://challenges.cloudflare.com https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com https://yastatic.net;
+        style-src 'self' https://fonts.googleapis.com;
+        font-src https://fonts.gstatic.com;
+        img-src 'self' https: data: blob:;
+        connect-src 'self' https://api.modrinth.com https://api.github.com https://api.mcstatus.io https://discord.com https://shoutbox.curlz.xyz https://letterboxd-proxy.curlz.xyz https://challenges.cloudflare.com https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com https://yastatic.net wss://mc.yandex.ru wss://mc.yandex.com wss://mc.webvisor.org wss://mc.webvisor.com;
+        frame-src blob: https://challenges.cloudflare.com https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com;
+        worker-src 'self' blob:;
+        base-uri 'none';
+        form-action 'none';
+    ">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="touchfalls: Minecraft mods and the se's pack modpack on Modrinth, the private seven-eleven Minecraft server, GitHub projects, recently watched films and contacts.">
     <meta name="yandex-verification" content="14e37a9ff2848469" />
-    <title>touchfalls — Minecraft mods, modpack &amp; server</title>
+    <title>touchfalls — SE’s pack, Minecraft mods &amp; server</title>
+    <link rel="canonical" href="https://curlz.xyz/">
 
     <!-- Favicon в виде терминала -->
-    <link rel="icon" type="image/png" href="./favicon.png">
-    <link rel="apple-touch-icon" href="./favicon.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="./style.css">
-    <!-- Yandex.Metrika: клики, Вебвизор, внешние ссылки -->
-    <script>
-        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-        (window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
-        ym(114267165, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
-    </script>
+    <script src="/metrics.js" defer></script>
 </head>
 
 <body>
-    <noscript><div><img src="https://mc.yandex.ru/watch/114267165" style="position:absolute; left:-9999px;" alt=""></div></noscript>
-    <!-- Дашборд: все экраны сайта — окна в двух колонках.
-         Кнопки-точки в шапке каждого окна добавляет app.js (свернуть / раскрыть). -->
-    <main class="container">
-        <!-- Ссылки: иконки в шапке; плитки генерирует app.js из CONFIG.socials -->
-        <nav class="topbar" aria-label="Links">
-            <div class="links-list" id="links-container"></div>
-        </nav>
+    <noscript><div><img src="https://mc.yandex.ru/watch/114267165" hidden alt=""></div></noscript>
+    <div class="container">
+        <header class="topbar">
+            <nav id="links-container" class="topbar-links" aria-label="Links" data-i18n-label="links">
+                <a href="https://t.me/zqape" target="_blank" rel="noopener noreferrer">Telegram</a>
+                <a href="https://github.com/touchfalls" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://letterboxd.com/touchfalls" target="_blank" rel="noopener noreferrer">Letterboxd</a>
+            </nav>
+            <div class="topbar-settings">
+                <button class="topbar-button" id="language-toggle" type="button" aria-label="Switch to Russian" data-i18n-label="language">RU</button>
+                <button class="topbar-button" id="theme-toggle" type="button" aria-label="Dark theme" data-i18n-label="theme" aria-pressed="false">◐</button>
+            </div>
+        </header>
 
-        <!-- Все разделы — карточки в одной колонке -->
-        <div class="dash">
+        <main>
+            <div class="landing-heading">
+                <h1>touchfalls</h1>
+                <p data-i18n="landingSubtitle">projects</p>
+            </div>
 
-            <section class="win" id="win-server">
+            <div class="landing-grid">
+                <section class="win landing-card landing-card--pack">
+                    <h2>SE’s pack</h2>
+                    <p class="landing-description" data-i18n="packDescription">A Minecraft modpack for the seven-eleven server.</p>
+                    <p class="landing-downloads" id="pack-downloads" hidden>
+                        <strong id="pack-download-count"></strong>
+                        <span data-i18n="downloadsLabel">Modrinth downloads</span>
+                    </p>
+                    <a class="btn btn--accent landing-action" id="pack-download"
+                        href="https://modrinth.com/modpack/ses-pack/versions" target="_blank" rel="noopener noreferrer">
+                        <span data-i18n="packVersions">Versions on Modrinth</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </section>
+
+                <section class="win landing-card">
+                    <h2>seven-eleven</h2>
+                    <p class="landing-description" data-i18n="joinDescription">A private Minecraft server for friends and friends of friends.</p>
+                    <a class="btn btn--accent landing-action" href="/srv-info/">
+                        <span data-i18n="applyToServer">Apply to join</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </section>
+            </div>
+
+            <section class="win landing-address" aria-labelledby="server-address-heading">
+                <div>
+                    <h2 class="win-title" id="server-address-heading" data-i18n="serverAddress">Server address</h2>
+                    <code id="server-address">play.curlz.xyz</code>
+                    <p class="win-desc" data-i18n="whitelistRequired">Whitelist required.</p>
+                </div>
+                <button class="btn landing-action" id="ip-copy" type="button" data-i18n="copyAddress">Copy address</button>
+                <p id="copy-status" class="win-desc" role="status"></p>
+            </section>
+
+            <div class="dash">
+                <section class="win" id="win-server">
                     <header class="win-head">
                         <h2 class="win-title" data-i18n="server">server</h2>
                     </header>
@@ -50,112 +100,15 @@
                                 <span class="info-label" data-i18n="status">status</span>
                                 <span id="mc-status" class="status-badge status-checking" data-i18n="checking">[checking...]</span>
                             </div>
-                            <div class="info-item">
-                                <span class="info-label">ip</span>
-                                <button class="ip-copy" id="ip-copy" type="button"></button>
-                            </div>
                         </div>
                         <div class="mc-players" id="mc-players"></div>
                         <div class="mc-history" id="mc-history"></div>
-                        <a href="/srv-info" class="btn" data-i18n="srvInfo">server info / apply</a>
-                        <a href="#" id="whitelist-tg-link" class="btn btn--accent" data-i18n="wlTg" target="_blank"
+                        <a href="https://t.me/zqape" id="whitelist-tg-link" class="btn" data-i18n="wlTg" target="_blank"
                             rel="noopener noreferrer">apply for whitelist via telegram ↗</a>
                     </div>
                 </section>
 
-            <section class="win" id="win-shoutbox">
-                    <header class="win-head">
-                        <h2 class="win-title" data-i18n="shoutbox">shoutbox</h2>
-                    </header>
-                    <div class="win-body">
-                        <div class="sb-list" id="sb-list" aria-live="polite"></div>
-                        <form class="sb-form" id="sb-form">
-                            <input class="wl-input" name="nick" data-i18n-ph="nick" placeholder="nick" maxlength="20"
-                                aria-label="Nickname" autocomplete="nickname" required>
-                            <input class="wl-input" name="text" data-i18n-ph="message" placeholder="message" maxlength="200"
-                                aria-label="Message" autocomplete="off" required>
-                            <button class="btn btn--accent" id="sb-submit" type="submit" data-i18n="send">send</button>
-                            <div class="cf-turnstile" id="sb-captcha"></div>
-                        </form>
-                        <p class="win-desc" id="sb-count"></p>
-                        <p class="win-desc" id="sb-error" role="alert"></p>
-                    </div>
-                </section>
-
-            <section class="win" id="win-letterbox">
-                    <header class="win-head">
-                        <h2 class="win-title" data-i18n="letterbox">letterbox</h2>
-                    </header>
-                    <div class="win-body">
-                        <p class="win-desc" data-i18n="lbDesc">anonymous private message, goes straight to my telegram and is not shown here</p>
-                        <form class="lb-form" id="lb-form">
-                            <textarea class="wl-input" name="text" data-i18n-ph="lbPh" placeholder="say something :3" maxlength="500"
-                                aria-label="Private message" rows="3" required></textarea>
-                            <button class="btn btn--accent" id="lb-submit" type="submit" data-i18n="send">send</button>
-                            <div class="cf-turnstile" id="lb-captcha"></div>
-                        </form>
-                        <p class="win-desc" id="lb-status" role="status"></p>
-                    </div>
-                </section>
-
-            <section class="win" id="win-watchlist">
-                    <header class="win-head">
-                        <h2 class="win-title" data-i18n="wlTitle">letterboxd watchlist match</h2>
-                    </header>
-                    <div class="win-body">
-                        <form class="wl-form" id="wl-form">
-                            <input class="wl-input" id="wl-user-1" name="user1" data-i18n-ph="wlUser1" placeholder="letterboxd username #1"
-                                aria-label="Letterboxd username 1" autocomplete="off" autocapitalize="off"
-                                spellcheck="false" required>
-                            <input class="wl-input" id="wl-user-2" name="user2" data-i18n-ph="wlUser2" placeholder="letterboxd username #2"
-                                aria-label="Letterboxd username 2" autocomplete="off" autocapitalize="off"
-                                spellcheck="false" required>
-                            <button class="btn btn--accent" id="wl-submit" type="submit" data-i18n="wlFind">find matches</button>
-                        </form>
-
-                        <div class="wl-result" id="wl-result" aria-live="polite"></div>
-                    </div>
-                </section>
-
-            <section class="win" id="win-recent">
-                    <header class="win-head">
-                        <h2 class="win-title" data-i18n="recent">recently watched</h2>
-                    </header>
-                    <div class="win-body">
-                        <div class="recent-grid" id="recent-container">
-                            <div class="state-indicator" data-i18n="loadingDiary">[loading diary...]</div>
-                        </div>
-                    </div>
-                </section>
-
-            <section class="win" id="win-proj">
-                    <header class="win-head">
-                        <h2 class="win-title" data-i18n="projects">modrinth projects</h2>
-                    </header>
-                    <div class="win-body">
-                        <div class="projects-container" id="projects-container">
-                            <div class="state-indicator" data-i18n="loadingProjects">[loading projects...]</div>
-                        </div>
-                    </div>
-                </section>
-
-            <section class="win" id="win-gh">
-                    <header class="win-head">
-                        <h2 class="win-title" data-i18n="ghProjects">github projects</h2>
-                    </header>
-                    <div class="win-body">
-                        <div class="gh-sort" id="gh-sort">
-                            <button class="btn btn--accent" type="button" data-sort="recent" data-i18n="sortRecent">recent</button>
-                            <button class="btn" type="button" data-sort="popular" data-i18n="sortPopular">popular</button>
-                            <button class="btn" type="button" data-sort="commits" data-i18n="sortCommits">commits</button>
-                        </div>
-                        <div class="projects-container" id="gh-container">
-                            <div class="state-indicator" data-i18n="loadingGh">[loading repositories...]</div>
-                        </div>
-                    </div>
-                </section>
-
-            <section class="win" id="win-ses-pack">
+                <section class="win" id="win-ses-pack">
                     <header class="win-head">
                         <h2 class="win-title">se's pack</h2>
                     </header>
@@ -187,21 +140,124 @@
                     </div>
                 </section>
 
-            <section class="win" id="win-info">
+                <section class="win" id="win-proj">
+                    <header class="win-head">
+                        <h2 class="win-title" data-i18n="projects">modrinth projects</h2>
+                    </header>
+                    <div class="win-body">
+                        <div class="projects-container" id="projects-container">
+                            <a class="pack-link" href="https://modrinth.com/project/detailed-optimized" target="_blank" rel="noopener noreferrer">Detailed Optimized</a>
+                            <a class="pack-link" href="https://modrinth.com/project/authsecured" target="_blank" rel="noopener noreferrer">AuthSecured</a>
+                            <div class="state-indicator" data-i18n="loadingProjects">[loading projects...]</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="win" id="win-gh">
+                    <header class="win-head">
+                        <h2 class="win-title" data-i18n="ghProjects">github projects</h2>
+                    </header>
+                    <div class="win-body">
+                        <div class="gh-sort" id="gh-sort">
+                            <button class="btn btn--accent" type="button" data-sort="recent" data-i18n="sortRecent">recent</button>
+                            <button class="btn" type="button" data-sort="popular" data-i18n="sortPopular">popular</button>
+                            <button class="btn" type="button" data-sort="commits" data-i18n="sortCommits">commits</button>
+                        </div>
+                        <div class="projects-container" id="gh-container">
+                            <div class="state-indicator" data-i18n="loadingGh">[loading repositories...]</div>
+                        </div>
+                    </div>
+                </section>
+
+                <details class="win more" id="win-more">
+                    <summary class="win-title" data-i18n="more">More</summary>
+                    <div class="dash more-content">
+                        <section class="win" id="win-watchlist">
+                            <header class="win-head">
+                                <h2 class="win-title" data-i18n="wlTitle">letterboxd watchlist match</h2>
+                            </header>
+                            <div class="win-body">
+                                <form class="wl-form" id="wl-form" method="post">
+                                    <input class="wl-input" id="wl-user-1" name="user1" data-i18n-ph="wlUser1" placeholder="letterboxd username #1"
+                                        aria-label="Letterboxd username 1" data-i18n-label="wlUser1" autocomplete="off" autocapitalize="off"
+                                        spellcheck="false" required>
+                                    <input class="wl-input" id="wl-user-2" name="user2" data-i18n-ph="wlUser2" placeholder="letterboxd username #2"
+                                        aria-label="Letterboxd username 2" data-i18n-label="wlUser2" autocomplete="off" autocapitalize="off"
+                                        spellcheck="false" required>
+                                    <button class="btn btn--accent" id="wl-submit" type="submit" data-i18n="wlFind" disabled>find matches</button>
+                                </form>
+                                <noscript><p class="win-desc">Enable JavaScript to compare watchlists.</p></noscript>
+
+                                <div class="wl-result" id="wl-result" aria-live="polite"></div>
+                            </div>
+                        </section>
+
+                        <section class="win" id="win-recent">
+                            <header class="win-head">
+                                <h2 class="win-title" data-i18n="recent">recently watched</h2>
+                            </header>
+                            <div class="win-body">
+                                <div class="recent-grid" id="recent-container">
+                                    <div class="state-indicator" data-i18n="loadingDiary">[loading diary...]</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="win" id="win-shoutbox">
+                            <header class="win-head">
+                                <h2 class="win-title" data-i18n="shoutbox">shoutbox</h2>
+                            </header>
+                            <div class="win-body">
+                                <div class="sb-list" id="sb-list" aria-live="polite"></div>
+                                <form class="sb-form ym-disable-submit" id="sb-form" method="post">
+                                    <input class="wl-input ym-disable-keys" name="nick" data-i18n-ph="nick" placeholder="nick" maxlength="20"
+                                        aria-label="Nickname" data-i18n-label="nick" autocomplete="nickname" required>
+                                    <input class="wl-input ym-disable-keys" name="text" data-i18n-ph="message" placeholder="message" maxlength="200"
+                                        aria-label="Message" data-i18n-label="message" autocomplete="off" required>
+                                    <button class="btn btn--accent" id="sb-submit" type="submit" data-i18n="send" disabled>send</button>
+                                    <div class="cf-turnstile" id="sb-captcha"></div>
+                                </form>
+                                <noscript><p class="win-desc">Enable JavaScript to post to the shoutbox.</p></noscript>
+                                <p class="win-desc" id="sb-count"></p>
+                                <p class="win-desc" id="sb-error" role="alert"></p>
+                            </div>
+                        </section>
+
+                        <section class="win" id="win-letterbox">
+                            <header class="win-head">
+                                <h2 class="win-title" data-i18n="letterbox">letterbox</h2>
+                            </header>
+                            <div class="win-body">
+                                <p class="win-desc" data-i18n="lbDesc">anonymous private message, goes straight to my telegram and is not shown here</p>
+                                <form class="lb-form ym-disable-submit" id="lb-form" method="post">
+                                    <textarea class="wl-input ym-disable-keys" name="text" data-i18n-ph="lbPh" placeholder="say something :3" maxlength="500"
+                                        aria-label="Private message" data-i18n-label="privateMessage" rows="3" required></textarea>
+                                    <button class="btn btn--accent" id="lb-submit" type="submit" data-i18n="send" disabled>send</button>
+                                    <div class="cf-turnstile" id="lb-captcha"></div>
+                                </form>
+                                <noscript><p class="win-desc">Enable JavaScript to send a private message.</p></noscript>
+                                <p class="win-desc" id="lb-status" role="status"></p>
+                            </div>
+                        </section>
+                    </div>
+                </details>
+
+                <section class="win" id="win-info">
                     <header class="win-head">
                         <h2 class="win-title" data-i18n="pageInfo">page info</h2>
                     </header>
                     <div class="win-body">
                         <div class="info-grid" id="page-info">
-                            <div class="state-indicator" data-i18n="loading">[loading...]</div>
+                            <div class="info-item">
+                                <span class="info-label" data-i18n="source">source</span>
+                                <a class="info-value" href="https://github.com/touchfalls/whale" target="_blank" rel="noopener noreferrer">github.com/touchfalls/whale</a>
+                            </div>
                         </div>
                     </div>
                 </section>
-
-        </div>
-    </main>
-
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme" data-i18n-title="theme" title="theme">◐</button>
+            </div>
+        </main>
+    </div>
 
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script src="./i18n.js"></script>

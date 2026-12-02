@@ -6,7 +6,6 @@
  * POST /letterbox -> {text, token} приватное сообщение владельцу в Telegram (не хранится)
  * POST /apply   -> {nick, age, contact, source, ideas, tg, token} анкета seven-eleven: хранится в D1 и уходит в Telegram с кнопками accept/reject
  * GET /mc-history -> онлайн сервера за 24 ч [{ts, online, players}] (пишет cron каждые 10 минут)
- * POST /hit      -> учесть визит (хеш IP, раз в сутки на посетителя) и вернуть статистику {today, unique, views}
  * POST /tg       -> вебхук Telegram: нажатие кнопки «delete» в уведомлении (только от TG_CHAT_ID)
  * POST /tg-setup -> регистрирует вебхук в Telegram (Authorization: Bearer ADMIN_TOKEN), вызвать один раз после деплоя
  * Секреты: TURNSTILE_SECRET, ADMIN_TOKEN; TG_BOT_TOKEN и TG_CHAT_ID — по желанию, для уведомлений в Telegram.
@@ -33,7 +32,8 @@ async function sha256(str) {
 const tg = (env, method, body) => fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(6000)
 });
 
 async function captchaOk(request, env, token) {
@@ -43,13 +43,16 @@ async function captchaOk(request, env, token) {
             secret: env.TURNSTILE_SECRET,
             response: String(token || ""),
             remoteip: request.headers.get("CF-Connecting-IP") || ""
-        })
+        }),
+        signal: AbortSignal.timeout(5000)
     });
-    return (await check.json()).success;
+    return check.ok && (await check.json()).success === true;
 }
 
 const MC_HOST = "play.curlz.xyz";
 const APPLY_PER_DAY = 3;
+const NOTIFY_LEASE_S = 30;
+const APPLICATION_RETENTION_DAYS = 90;
 const escHtml = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const STATUS_MARK = { ok: "\n\n✅ accepted", no: "\n\n❌ rejected" };
 
@@ -64,6 +67,13 @@ export default {
     // Cron: раз в 10 минут записываем онлайн сервера для графика на главной
     async scheduled(event, env, ctx) {
         const now = Math.floor(Date.now() / 1000);
+        if (event.cron === "17 3 * * *") {
+            await env.DB.prepare(
+                "UPDATE applications SET age = 0, contact = '', source = '', ideas = '', tg = 0, ip_hash = '' " +
+                "WHERE resolved_at <= ? AND (contact <> '' OR ip_hash <> '')"
+            ).bind(now - APPLICATION_RETENTION_DAYS * 86400).run();
+            return;
+        }
         let online = 0, players = 0;
         try {
             const res = await fetch(`https://api.mcstatus.io/v2/status/java/${MC_HOST}`);
@@ -116,10 +126,15 @@ export default {
             const ap = q?.data?.match(/^ap:(ok|no):(\d+)$/);
             if (ap && String(q.from?.id) === String(env.TG_CHAT_ID)) {
                 const [, verdict, appId] = ap;
-                await env.DB.prepare("UPDATE applications SET status = ? WHERE id = ?")
-                    .bind(verdict === "ok" ? "accepted" : "rejected", appId).run();
-                const row = await env.DB.prepare("SELECT * FROM applications WHERE id = ?").bind(appId).first();
-                await tg(env, "answerCallbackQuery", { callback_query_id: q.id, text: verdict === "ok" ? "✅ accepted" : "❌ rejected" });
+                const now = Math.floor(Date.now() / 1000);
+                const row = await env.DB.prepare(
+                    "UPDATE applications SET status = ?, resolved_at = ?, notified_at = COALESCE(notified_at, ?) " +
+                    "WHERE id = ? AND status = 'pending' RETURNING *"
+                ).bind(verdict === "ok" ? "accepted" : "rejected", now, now, appId).first();
+                await tg(env, "answerCallbackQuery", {
+                    callback_query_id: q.id,
+                    text: row ? STATUS_MARK[verdict].trim() : "Already processed"
+                });
                 if (row) {
                     await tg(env, "editMessageText", {
                         chat_id: q.message.chat.id,
@@ -153,23 +168,13 @@ export default {
             return reply({ ok: true });
         }
 
-        if (request.method === "POST" && pathname === "/hit") {
-            const ip = request.headers.get("CF-Connecting-IP") || "";
-            const day = new Date().toISOString().slice(0, 10);
-            await env.DB.prepare(
-                "INSERT INTO visits (day, ip_hash, hits) VALUES (?, ?, 1) ON CONFLICT (day, ip_hash) DO UPDATE SET hits = hits + 1"
-            ).bind(day, await sha256(ip + env.ADMIN_TOKEN)).run();
-            const stats = await env.DB.prepare(
-                "SELECT COUNT(DISTINCT ip_hash) AS unique_total, SUM(hits) AS views, " +
-                "COUNT(DISTINCT CASE WHEN day = ? THEN ip_hash END) AS today FROM visits"
-            ).bind(day).first();
-            return reply({ today: stats.today, unique: stats.unique_total, views: stats.views });
-        }
+        if (pathname === "/hit") return reply({ error: "removed" }, 410);
 
         if (request.method === "POST" && pathname === "/apply") {
             if (!env.TURNSTILE_SECRET || !env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return reply({ error: "not configured" }, 500);
             let data;
             try { data = await request.json(); } catch { return reply({ error: "bad json" }, 400); }
+            if (!data || typeof data !== "object" || Array.isArray(data)) return reply({ error: "bad form" }, 400);
             const str = k => (typeof data[k] === "string" ? data[k].trim() : "");
             const { nick, source, ideas, contact } = { nick: str("nick"), source: str("source"), ideas: str("ideas"), contact: str("contact") };
             // Обязательны только ник и контакт; age=0 значит «не указан»
@@ -181,35 +186,52 @@ export default {
 
             const ipHash = await sha256((request.headers.get("CF-Connecting-IP") || "") + env.TURNSTILE_SECRET);
             const now = Math.floor(Date.now() / 1000);
-            const dupe = await env.DB.prepare(
-                "SELECT 1 FROM applications WHERE nick_lc = ? AND status != 'rejected' LIMIT 1"
-            ).bind(nick.toLowerCase()).first();
-            if (dupe) return reply({ error: "duplicate" }, 409);
-            const { n } = await env.DB.prepare(
-                "SELECT COUNT(*) AS n FROM applications WHERE ip_hash = ? AND ts > ?"
-            ).bind(ipHash, now - 86400).first();
-            if (n >= APPLY_PER_DAY) return reply({ error: "too many" }, 429);
+            const nickLower = nick.toLowerCase();
+            // Проверки ника и лимита выполняются в той же SQL-команде, что и запись.
+            let application = await env.DB.prepare(
+                "INSERT INTO applications (nick, nick_lc, age, contact, source, ideas, tg, ip_hash, ts) " +
+                "SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? " +
+                "WHERE NOT EXISTS (SELECT 1 FROM applications WHERE nick_lc = ? AND status != 'rejected') " +
+                "AND (SELECT COUNT(*) FROM applications WHERE ip_hash = ? AND ts > ?) < ? RETURNING *"
+            ).bind(nick, nickLower, age, contact, source, ideas, data.tg === "yes" ? 1 : 0, ipHash, now,
+                nickLower, ipHash, now - 86400, APPLY_PER_DAY).first();
+            if (!application) {
+                application = await env.DB.prepare(
+                    "SELECT * FROM applications WHERE nick_lc = ? AND status != 'rejected' ORDER BY id DESC LIMIT 1"
+                ).bind(nickLower).first();
+                if (!application) return reply({ error: "too many" }, 429);
+                if (application.notified_at !== null || application.status !== "pending" ||
+                    application.ip_hash !== ipHash || application.contact !== contact) {
+                    return reply({ error: "duplicate" }, 409);
+                }
+            }
 
-            const tgFlag = data.tg === "yes" ? 1 : 0;
-            const { meta } = await env.DB.prepare(
-                "INSERT INTO applications (nick, nick_lc, age, contact, source, ideas, tg, ip_hash, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-            ).bind(nick, nick.toLowerCase(), age, contact, source, ideas, tgFlag, ipHash, now).run();
-            const id = meta.last_row_id;
+            const { id } = application;
+            const leaseUntil = now + NOTIFY_LEASE_S;
+            const claim = await env.DB.prepare(
+                "UPDATE applications SET notify_lease_until = ? WHERE id = ? AND status = 'pending' " +
+                "AND notified_at IS NULL AND notify_lease_until <= ? RETURNING id"
+            ).bind(leaseUntil, id, now).first();
+            if (!claim) return reply({ error: "delivery pending" }, 409);
 
-            const sent = await tg(env, "sendMessage", {
-                chat_id: env.TG_CHAT_ID,
-                parse_mode: "HTML",
-                text: appText({ id, nick, age, contact, source, ideas, tg: tgFlag }),
-                reply_markup: { inline_keyboard: [[
-                    { text: "✅ accept", callback_data: `ap:ok:${id}` },
-                    { text: "❌ reject", callback_data: `ap:no:${id}` }
-                ]] }
-            });
-            if (!sent.ok) {
-                // Заявку в базе без уведомления не оставляем: иначе ник заблокируется дублем, а админ о ней не узнает
-                await env.DB.prepare("DELETE FROM applications WHERE id = ?").bind(id).run();
+            try {
+                const sent = await tg(env, "sendMessage", {
+                    chat_id: env.TG_CHAT_ID,
+                    parse_mode: "HTML",
+                    text: appText(application),
+                    reply_markup: { inline_keyboard: [[
+                        { text: "✅ accept", callback_data: `ap:ok:${id}` },
+                        { text: "❌ reject", callback_data: `ap:no:${id}` }
+                    ]] }
+                });
+                if (!sent.ok || (await sent.json()).ok !== true) throw new Error("Telegram delivery failed");
+            } catch {
+                await env.DB.prepare("UPDATE applications SET notify_lease_until = 0 WHERE id = ? AND notify_lease_until = ?")
+                    .bind(id, leaseUntil).run();
                 return reply({ error: "delivery failed" }, 502);
             }
+            await env.DB.prepare("UPDATE applications SET notified_at = ?, notify_lease_until = 0 WHERE id = ? AND notify_lease_until = ?")
+                .bind(now, id, leaseUntil).run();
             return reply({ ok: true }, 201);
         }
 
@@ -240,11 +262,7 @@ export default {
             }
 
             const ip = request.headers.get("CF-Connecting-IP") || "";
-            const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-                method: "POST",
-                body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(data.token || ""), remoteip: ip })
-            });
-            if (!(await check.json()).success) return reply({ error: "captcha failed" }, 403);
+            if (!(await captchaOk(request, env, data.token))) return reply({ error: "captcha failed" }, 403);
 
             const ipHash = await sha256(ip + env.TURNSTILE_SECRET);
             const now = Math.floor(Date.now() / 1000);

@@ -37,69 +37,13 @@ const CONFIG = {
     githubRepo: "touchfalls/whale",
 
     // Чьи публичные репозитории показывать в окне [github projects] (форки скрыты)
-    githubUser: "touchfalls",
-
-    // Список ссылок для окна [links]
-    // КАК ДОБАВЛЯТЬ ИКОНКИ ПО ПУТИ К ФАЙЛУ:
-    // Вы можете указать:
-    // 1) Относительный путь к файлу: icon: "./icons/telegram.svg" или icon: "./my_photo.png"
-    // 2) Встроенный SVG-код: icon: `<svg ...>...</svg>`
-    // 3) Эмодзи или текст: icon: "🔐"
-    socials: [
-        {
-            name: "Telegram",
-            sub: "telegram.org",
-            url: "https://t.me/zqape",
-            brandColor: "#24A1DE", // Фирменный лазурный цвет Telegram
-            icon: `<svg viewBox="0 0 24 24"><path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/></svg>`
-        },
-        {
-            name: "Letterboxd",
-            sub: "letterboxd.com",
-            url: "https://letterboxd.com/touchfalls",
-            brandColor: "#00E054", // Фирменный зеленый
-            icon: `<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="4.2" fill="#FF8000"/><circle cx="12" cy="12" r="4.2" fill="#00E054"/><circle cx="18.5" cy="12" r="4.2" fill="#40BCF4"/></svg>`
-        },
-        {
-            name: "Serializd",
-            sub: "serializd.com",
-            url: "https://www.serializd.com/user/touchfalls",
-            brandColor: "#00D2FF", // Фирменный электрический циан/синий Serializd
-            icon: `<svg viewBox="0 0 24 24"><path d="M21 6h-7.586l2.293-2.293a1 1 0 0 0-1.414-1.414L11.586 5H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 13H3V7h18v12z"/><rect x="5" y="9" width="10" height="8" rx="1"/></svg>`
-        },
-        {
-            name: "Direct Messages / Email",
-            sub: "mail / contact",
-            url: "mailto:touchfalls@gmail.com",
-            brandColor: "#EA4335", // Фирменный красный цвет Gmail
-            icon: `<svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>`
-        },
-        {
-            name: "YT Channel",
-            sub: "youtube.com",
-            url: "https://www.youtube.com/@loaicee",
-            brandColor: "#FF0000", // Фирменный красный YouTube
-            icon: `<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
-        },
-        {
-            name: "Boosty",
-            sub: "boosty.to",
-            url: "https://boosty.to/touchfalls",
-            brandColor: "#F15F2C", // Фирменный оранжевый Boosty
-            icon: `<svg viewBox="0 0 24 24"><path d="M4 13.8L12.9 2 10.6 10.2h8.4L9.1 22l2.3-8.2H4z"/></svg>`
-        }
-    ]
+    githubUser: "touchfalls"
 };
 
 // Зависший запрос к API не должен держать окно в состоянии «loading» минутами
 const FETCH_TIMEOUT_MS = 15000;
 const withTimeout = () => ({ signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
 
-/**
- * ============================================================================
- * 2. ОКНА ДАШБОРДА: КНОПКИ-ТОЧКИ «СВЕРНУТЬ» И «РАСКРЫТЬ»
- * ============================================================================
- */
 /**
  * ============================================================================
  * 3. ИНИЦИАЛИЗАЦИЯ И РЕНДЕРИНГ ЭЛЕМЕНТОВ
@@ -117,78 +61,48 @@ document.addEventListener("DOMContentLoaded", () => {
     if (converterLinkEl) converterLinkEl.href = CONFIG.mrpackConverterUrl;
 
     // 2. Окна и их содержимое
-    renderLinksList();
     setupIpCopy();
+    setupPackDownload();
     renderMcHistory();
     fetchMinecraftStatus();
     fetchModrinthProjects();
     fetchGithubProjects();
-    fetchRecentFilms();
     fetchPageInfo();
 
     // Changelog запрашивается только после явного нажатия на кнопку
     setupPackChangelog();
 
     setupWatchlistMatch();
-    setupShoutbox();
-    setupLetterbox();
     setupTheme();
     setupKonami();
 
-    // 3. Старые ссылки вида curlz.xyz/#watchlist прокручивают к нужному окну
-    const hashTarget = document.getElementById(`win-${window.location.hash.slice(1)}`);
-    if (hashTarget) hashTarget.scrollIntoView();
+    const more = document.getElementById("win-more");
+    const loadMore = () => {
+        if (!more.open) return;
+        more.removeEventListener("toggle", loadMore);
+        const turnstileOptions = {
+            sitekey: CONFIG.turnstileSiteKey,
+            language: LANG,
+            theme: document.documentElement.dataset.theme,
+            size: window.matchMedia("(max-width: 380px)").matches ? "compact" : "normal"
+        };
+        fetchRecentFilms();
+        setupShoutbox(turnstileOptions);
+        setupLetterbox(turnstileOptions);
+    };
+    more.addEventListener("toggle", loadMore);
+
+    // Старые ссылки вроде /#watchlist должны открывать и свёрнутые разделы.
+    const scrollToSection = () => {
+        const id = window.location.hash.slice(1);
+        const target = document.getElementById(id) || document.getElementById(`win-${id}`);
+        if (!target) return;
+        if (more.contains(target) && target !== more) more.open = true;
+        target.scrollIntoView();
+    };
+    window.addEventListener("hashchange", scrollToSection);
+    scrollToSection();
 });
-
-/**
- * Функция-помощник: распознает тип иконки (SVG, путь к файлу картинки или эмодзи)
- */
-function resolveIconHtml(icon) {
-    if (!icon) return "";
-    const str = icon.trim();
-
-    // 1. Если это инлайн SVG или HTML-тег
-    if (str.startsWith("<svg") || str.startsWith("<img") || str.startsWith("<span")) {
-        return str;
-    }
-
-    // 2. Если это путь к файлу (например, "./icons/telegram.svg" или "images/yt.png")
-    if (str.includes("/") || str.endsWith(".svg") || str.endsWith(".png") || str.endsWith(".jpg") || str.endsWith(".webp") || str.endsWith(".ico")) {
-        return `<img src="${str}" alt="icon" class="link-custom-icon-img" loading="lazy" />`;
-    }
-
-    // 3. Если это эмодзи или текст
-    return `<span class="link-custom-icon-text">${str}</span>`;
-}
-
-/**
- * ============================================================================
- * 4. ОКНО [links]: ГЕНЕРАЦИЯ СПИСКА ССЫЛОК
- * ============================================================================
- */
-function renderLinksList() {
-    const container = document.getElementById("links-container");
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    CONFIG.socials.forEach(social => {
-        const linkCard = document.createElement("a");
-        linkCard.href = social.url;
-        linkCard.className = "link-tile";
-        linkCard.target = "_blank";
-        linkCard.rel = "noopener noreferrer";
-        linkCard.title = `${social.name} — ${social.sub}`;
-        linkCard.setAttribute("aria-label", social.name);
-
-        // Задаем CSS-переменную для фирменного цвета ховера
-        linkCard.style.setProperty("--brand-color", social.brandColor);
-
-        linkCard.innerHTML = resolveIconHtml(social.icon);
-
-        container.appendChild(linkCard);
-    });
-}
 
 /**
  * ============================================================================
@@ -279,15 +193,18 @@ async function fetchMinecraftStatus() {
     }
 }
 
-/** Клик по IP копирует адрес сервера в буфер обмена */
 function setupIpCopy() {
     const btn = document.getElementById("ip-copy");
-    if (!btn) return;
-    btn.textContent = CONFIG.minecraftServerIP;
+    const status = document.getElementById("copy-status");
+    document.getElementById("server-address").textContent = CONFIG.minecraftServerIP;
     btn.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(CONFIG.minecraftServerIP); } catch { return; }
-        btn.textContent = t("copied");
-        setTimeout(() => { btn.textContent = CONFIG.minecraftServerIP; }, 1500);
+        status.textContent = "";
+        try {
+            await navigator.clipboard.writeText(CONFIG.minecraftServerIP);
+            status.textContent = t("addressCopied");
+        } catch {
+            status.textContent = t("copyFailed");
+        }
     });
 }
 
@@ -351,7 +268,7 @@ async function fetchModrinthProjects() {
     const container = document.getElementById("projects-container");
     if (!container) return;
 
-    container.innerHTML = `<div class="state-indicator">${t("loadingProjects")}</div>`;
+    const state = container.querySelector(".state-indicator");
 
     try {
         // Запрос к Modrinth API v2
@@ -362,14 +279,18 @@ async function fetchModrinthProjects() {
         }
 
         const projects = await response.json();
-        container.innerHTML = "";
-
         if (!projects || projects.length === 0) {
-            container.innerHTML = `<div class="state-indicator">${t("noProjects", { u: CONFIG.modrinthUsername })}</div>`;
+            state.textContent = t("noProjects", { u: CONFIG.modrinthUsername });
             return;
         }
 
-        projects.forEach(project => {
+        const downloads = projects.find(project => project.slug === CONFIG.modrinthPackSlug)?.downloads;
+        if (Number.isSafeInteger(downloads) && downloads >= 0) {
+            document.getElementById("pack-download-count").textContent = downloads.toLocaleString(LANG);
+            document.getElementById("pack-downloads").hidden = false;
+        }
+
+        const cards = projects.map(project => {
             const projectCard = document.createElement("a");
             projectCard.href = `https://modrinth.com/project/${encodeURIComponent(project.slug || project.id)}`;
             projectCard.className = "project-item";
@@ -405,11 +326,13 @@ async function fetchModrinthProjects() {
             projectCard.querySelector(".project-downloads").append(formatDownloadsCount(project.downloads || 0));
             projectCard.querySelector(".project-summary").textContent = project.description || t("noDesc");
 
-            container.appendChild(projectCard);
+            return projectCard;
         });
+        container.replaceChildren(...cards);
     } catch (error) {
         console.error("Modrinth Projects API error:", error);
-        container.innerHTML = `<div class="state-indicator state-error">${t("projErr")}</div>`;
+        state.classList.add("state-error");
+        state.textContent = t("projErr");
     }
 }
 
@@ -532,6 +455,35 @@ async function fetchGithubProjects() {
 let isPackChangelogLoaded = false;
 let isPackChangelogLoading = false;
 
+async function setupPackDownload() {
+    const link = document.getElementById("pack-download");
+    link.href = `${CONFIG.modrinthPackUrl}/versions`;
+
+    try {
+        const endpoint = `https://api.modrinth.com/v2/project/${encodeURIComponent(CONFIG.modrinthPackSlug)}/version?include_changelog=false`;
+        const response = await fetch(endpoint, withTimeout());
+        if (!response.ok) throw new Error(`Modrinth API responded with status ${response.status}`);
+
+        const versions = await response.json();
+        const [latest] = versions
+            .filter(version => version.version_type === "release" && version.status === "listed")
+            .sort((a, b) => Date.parse(b.date_published) - Date.parse(a.date_published));
+        const files = latest?.files.filter(file => file.filename.endsWith(".mrpack"));
+        const file = files?.find(file => file.primary) || files?.[0];
+        if (!file) return;
+
+        const url = new URL(file.url);
+        if (url.origin !== "https://cdn.modrinth.com") return;
+        link.href = url.href;
+        link.download = file.filename;
+        link.removeAttribute("target");
+        link.querySelector("[data-i18n]").textContent = t("downloadPack");
+        link.querySelector("[aria-hidden]").textContent = "↓";
+    } catch (error) {
+        console.error("Modrinth release API error:", error);
+    }
+}
+
 function setupPackChangelog() {
     const toggle = document.getElementById("pack-changelog-toggle");
     const panel = document.getElementById("pack-changelog-panel");
@@ -641,7 +593,7 @@ function createVersionChangelog(version) {
 
     const badge = document.createElement("span");
     const versionType = version.version_type || "release";
-    badge.className = `version-type version-type-${versionType}`;
+    badge.className = "version-type";
     badge.textContent = versionType;
 
     headingGroup.append(heading);
@@ -852,6 +804,7 @@ function setupWatchlistMatch() {
         e.preventDefault();
         findWatchlistMatches(form.user1.value, form.user2.value);
     });
+    document.getElementById("wl-submit").disabled = false;
 }
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -1201,32 +1154,22 @@ async function fetchPageInfo() {
     const container = document.getElementById("page-info");
     if (!container) return;
 
-    const rows = [[t("source"), `github.com/${CONFIG.githubRepo}`, `https://github.com/${CONFIG.githubRepo}`]];
-
+    let rows;
     try {
         const response = await fetch(`https://api.github.com/repos/${CONFIG.githubRepo}/commits?per_page=1`, withTimeout());
         if (!response.ok) throw new Error(`GitHub API responded with status ${response.status}`);
 
         const [commit] = await response.json();
-        rows.unshift(
+        rows = [
             [t("updated"), formatModrinthDate(commit.commit.committer.date)],
             [t("commit"), `${commit.sha.slice(0, 7)} ${commit.commit.message.split("\n")[0]}`, commit.html_url]
-        );
+        ];
     } catch (error) {
         console.error("GitHub API error:", error);
+        return;
     }
 
-    try {
-        const res = await fetch(`${CONFIG.shoutboxApi}/hit`, { method: "POST", ...withTimeout() });
-        if (!res.ok) throw new Error(res.status);
-        const v = await res.json();
-        rows.push([t("visitors"), t("visitorsVal", { a: v.today, b: v.unique })], [t("views"), String(v.views)]);
-    } catch (error) {
-        console.error("visit stats error:", error);
-    }
-
-    container.innerHTML = "";
-    rows.forEach(([label, value, url]) => {
+    const metadata = rows.map(([label, value, url]) => {
         const row = document.createElement("div");
         row.className = "info-item";
 
@@ -1244,8 +1187,9 @@ async function fetchPageInfo() {
         }
 
         row.append(labelEl, valueEl);
-        container.appendChild(row);
+        return row;
     });
+    container.prepend(...metadata);
 }
 
 /**
@@ -1253,7 +1197,7 @@ async function fetchPageInfo() {
  * ОКНО [shoutbox]: СООБЩЕНИЯ ПОСЕТИТЕЛЕЙ (WORKER worker/shoutbox.js)
  * ============================================================================
  */
-function setupShoutbox() {
+function setupShoutbox(turnstileOptions) {
     const form = document.getElementById("sb-form");
     if (!form) return;
     const list = document.getElementById("sb-list");
@@ -1321,11 +1265,12 @@ function setupShoutbox() {
         }
     });
 
+    submit.disabled = false;
     // Скрипт Turnstile грузится async — ждём его появления
     const mount = setInterval(() => {
         if (!window.turnstile) return;
         clearInterval(mount);
-        if (CONFIG.turnstileSiteKey) widgetId = window.turnstile.render("#sb-captcha", { sitekey: CONFIG.turnstileSiteKey, theme: "dark" });
+        if (turnstileOptions.sitekey) widgetId = window.turnstile.render("#sb-captcha", turnstileOptions);
     }, 200);
 
     load();
@@ -1337,7 +1282,7 @@ function setupShoutbox() {
  * ОКНО [letterbox]: ПРИВАТНОЕ СООБЩЕНИЕ ВЛАДЕЛЬЦУ В TELEGRAM (WORKER /letterbox)
  * ============================================================================
  */
-function setupLetterbox() {
+function setupLetterbox(turnstileOptions) {
     const form = document.getElementById("lb-form");
     if (!form) return;
     const status = document.getElementById("lb-status");
@@ -1369,10 +1314,11 @@ function setupLetterbox() {
         }
     });
 
+    submit.disabled = false;
     const mount = setInterval(() => {
         if (!window.turnstile) return;
         clearInterval(mount);
-        if (CONFIG.turnstileSiteKey) widgetId = window.turnstile.render("#lb-captcha", { sitekey: CONFIG.turnstileSiteKey, theme: "dark" });
+        if (turnstileOptions.sitekey) widgetId = window.turnstile.render("#lb-captcha", turnstileOptions);
     }, 200);
 }
 
@@ -1388,11 +1334,15 @@ function setupTheme() {
     let current = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     try { current = localStorage.getItem("theme") || current; } catch { /* приватный режим */ }
     if (!themes.includes(current)) current = "dark";
-    root.dataset.theme = current;
 
-    btn?.addEventListener("click", () => {
-        current = themes[(themes.indexOf(current) + 1) % themes.length];
+    const render = () => {
         root.dataset.theme = current;
+        btn.setAttribute("aria-pressed", String(current === "dark"));
+    };
+    render();
+    btn.addEventListener("click", () => {
+        current = themes[(themes.indexOf(current) + 1) % themes.length];
+        render();
         try { localStorage.setItem("theme", current); } catch { /* ок */ }
     });
 }
