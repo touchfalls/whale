@@ -74,7 +74,7 @@ fetch("https://discord.com/api/v10/invites/XJTZtrzbRh?with_counts=true", { signa
     .catch(err => console.error("discord invite error:", err));
 
 const API = "https://shoutbox.curlz.xyz/apply";
-const SITEKEY = "0x4AAAAAAFtGdMckXwpC0pjR"; // тот же публичный ключ, что в CONFIG.turnstileSiteKey
+const SITEKEY = "0x4AAAAAAFtGdMckXwpC0pjR";
 const form = document.getElementById("ap-form");
 const status = document.getElementById("ap-status");
 const btn = document.getElementById("ap-submit");

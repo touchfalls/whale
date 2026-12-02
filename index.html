@@ -5,18 +5,18 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'none';
-        script-src 'self' https://challenges.cloudflare.com https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com https://yastatic.net;
+        script-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com https://yastatic.net;
         style-src 'self' https://fonts.googleapis.com;
         font-src https://fonts.gstatic.com;
         img-src 'self' https: data: blob:;
-        connect-src 'self' https://api.modrinth.com https://api.github.com https://api.mcstatus.io https://discord.com https://shoutbox.curlz.xyz https://letterboxd-proxy.curlz.xyz https://challenges.cloudflare.com https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com https://yastatic.net wss://mc.yandex.ru wss://mc.yandex.com wss://mc.webvisor.org wss://mc.webvisor.com;
-        frame-src blob: https://challenges.cloudflare.com https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com;
+        connect-src 'self' https://api.modrinth.com https://api.github.com https://api.mcstatus.io https://discord.com https://shoutbox.curlz.xyz https://letterboxd-proxy.curlz.xyz https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com https://yastatic.net wss://mc.yandex.ru wss://mc.yandex.com wss://mc.webvisor.org wss://mc.webvisor.com;
+        frame-src blob: https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.org https://mc.webvisor.com;
         worker-src 'self' blob:;
         base-uri 'none';
         form-action 'none';
     ">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="touchfalls: Minecraft mods and the se's pack modpack on Modrinth, the private seven-eleven Minecraft server, recently watched films and contacts.">
+    <meta name="description" content="touchfalls: Minecraft mods and the se's pack modpack on Modrinth, the private seven-eleven Minecraft server and recently watched films.">
     <meta name="yandex-verification" content="14e37a9ff2848469" />
     <title>touchfalls — SE’s pack, Minecraft mods &amp; server</title>
     <link rel="canonical" href="https://curlz.xyz/">
@@ -140,22 +140,22 @@
                     </div>
                 </section>
 
-                <section class="win" id="win-proj">
-                    <header class="win-head">
-                        <h2 class="win-title" data-i18n="projects">modrinth projects</h2>
-                    </header>
-                    <div class="win-body">
-                        <div class="projects-container" id="projects-container">
-                            <a class="pack-link" href="https://modrinth.com/project/detailed-optimized" target="_blank" rel="noopener noreferrer">Detailed Optimized</a>
-                            <a class="pack-link" href="https://modrinth.com/project/authsecured" target="_blank" rel="noopener noreferrer">AuthSecured</a>
-                            <div class="state-indicator" data-i18n="loadingProjects">[loading projects...]</div>
-                        </div>
-                    </div>
-                </section>
-
                 <details class="win more" id="win-more">
                     <summary class="win-title" data-i18n="more">More</summary>
                     <div class="dash more-content">
+                        <section class="win" id="win-proj">
+                            <header class="win-head">
+                                <h2 class="win-title" data-i18n="projects">modrinth projects</h2>
+                            </header>
+                            <div class="win-body">
+                                <div class="projects-container" id="projects-container">
+                                    <a class="pack-link" href="https://modrinth.com/project/detailed-optimized" target="_blank" rel="noopener noreferrer">Detailed Optimized</a>
+                                    <a class="pack-link" href="https://modrinth.com/project/authsecured" target="_blank" rel="noopener noreferrer">AuthSecured</a>
+                                    <div class="state-indicator" data-i18n="loadingProjects">[loading projects...]</div>
+                                </div>
+                            </div>
+                        </section>
+
                         <section class="win" id="win-watchlist">
                             <header class="win-head">
                                 <h2 class="win-title" data-i18n="wlTitle">letterboxd watchlist match</h2>
@@ -186,43 +186,6 @@
                                 </div>
                             </div>
                         </section>
-
-                        <section class="win" id="win-shoutbox">
-                            <header class="win-head">
-                                <h2 class="win-title" data-i18n="shoutbox">shoutbox</h2>
-                            </header>
-                            <div class="win-body">
-                                <div class="sb-list" id="sb-list" aria-live="polite"></div>
-                                <form class="sb-form ym-disable-submit" id="sb-form" method="post">
-                                    <input class="wl-input ym-disable-keys" name="nick" data-i18n-ph="nick" placeholder="nick" maxlength="20"
-                                        aria-label="Nickname" data-i18n-label="nick" autocomplete="nickname" required>
-                                    <input class="wl-input ym-disable-keys" name="text" data-i18n-ph="message" placeholder="message" maxlength="200"
-                                        aria-label="Message" data-i18n-label="message" autocomplete="off" required>
-                                    <button class="btn btn--accent" id="sb-submit" type="submit" data-i18n="send" disabled>send</button>
-                                    <div class="cf-turnstile" id="sb-captcha"></div>
-                                </form>
-                                <noscript><p class="win-desc">Enable JavaScript to post to the shoutbox.</p></noscript>
-                                <p class="win-desc" id="sb-count"></p>
-                                <p class="win-desc" id="sb-error" role="alert"></p>
-                            </div>
-                        </section>
-
-                        <section class="win" id="win-letterbox">
-                            <header class="win-head">
-                                <h2 class="win-title" data-i18n="letterbox">letterbox</h2>
-                            </header>
-                            <div class="win-body">
-                                <p class="win-desc" data-i18n="lbDesc">anonymous private message, goes straight to my telegram and is not shown here</p>
-                                <form class="lb-form ym-disable-submit" id="lb-form" method="post">
-                                    <textarea class="wl-input ym-disable-keys" name="text" data-i18n-ph="lbPh" placeholder="say something :3" maxlength="500"
-                                        aria-label="Private message" data-i18n-label="privateMessage" rows="3" required></textarea>
-                                    <button class="btn btn--accent" id="lb-submit" type="submit" data-i18n="send" disabled>send</button>
-                                    <div class="cf-turnstile" id="lb-captcha"></div>
-                                </form>
-                                <noscript><p class="win-desc">Enable JavaScript to send a private message.</p></noscript>
-                                <p class="win-desc" id="lb-status" role="status"></p>
-                            </div>
-                        </section>
                     </div>
                 </details>
 
@@ -243,7 +206,6 @@
         </main>
     </div>
 
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script src="./i18n.js"></script>
     <script src="./app.js"></script>
 </body>

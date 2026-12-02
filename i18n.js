@@ -10,8 +10,6 @@ const I18N = {
         addressCopied: "Address copied.", copyFailed: "Copy the address manually.",
         server: "server", srvDesc: "private minecraft server for friends and friends of their friends", status: "status",
         wlTg: "apply for whitelist via telegram ↗",
-        shoutbox: "shoutbox", send: "send", nick: "nick", message: "message",
-        letterbox: "letterbox", privateMessage: "private message", lbDesc: "anonymous private message, goes straight to my telegram and is not shown here", lbPh: "say something :3",
         wlTitle: "letterboxd watchlist match", wlUser1: "letterboxd username #1", wlUser2: "letterboxd username #2", wlFind: "find matches",
         recent: "recently watched", loadingDiary: "[loading diary...]", projects: "modrinth projects", loadingProjects: "[loading projects...]",
         converterSub: "for manual installation into the Minecraft folder", open: "open ↗", showCl: "show changelog", hideCl: "hide changelog",
@@ -27,7 +25,6 @@ const I18N = {
         loadingFilm: '[loading "{n}"...]', unknownCountry: "unknown country", noSynopsis: "No synopsis on Letterboxd.", matchOf: "match {i} of {n}",
         pick: "PICK ANOTHER FILM", diaryEmpty: "[diary is empty]", diaryErr: "[error loading diary from letterboxd]",
         updated: "updated", commit: "commit", source: "source",
-        count: "nick {a}/{b} · message {c}/{d}", unavailable: "[unavailable]", captcha: "pass the captcha first", failed: "failed", sentOk: "sent ✓",
         history: "last 24h"
     },
     ru: {
@@ -40,8 +37,6 @@ const I18N = {
         addressCopied: "Адрес скопирован.", copyFailed: "Скопируйте адрес вручную.",
         server: "сервер", srvDesc: "приватный майнкрафт-сервер для друзей и друзей их друзей", status: "статус",
         wlTg: "заявка в вайтлист через телеграм ↗",
-        shoutbox: "шутбокс", send: "отправить", nick: "ник", message: "сообщение",
-        letterbox: "письмо", privateMessage: "личное сообщение", lbDesc: "анонимное личное сообщение, уходит прямо мне в телеграм и здесь не показывается", lbPh: "напиши что-нибудь :3",
         wlTitle: "совпадения вотчлистов letterboxd", wlUser1: "ник на letterboxd #1", wlUser2: "ник на letterboxd #2", wlFind: "найти совпадения",
         recent: "недавно просмотрено", loadingDiary: "[загрузка дневника...]", projects: "проекты на modrinth", loadingProjects: "[загрузка проектов...]",
         converterSub: "для ручной установки в папку Minecraft", open: "открыть ↗", showCl: "показать changelog", hideCl: "скрыть changelog",
@@ -57,7 +52,6 @@ const I18N = {
         loadingFilm: '[загрузка "{n}"...]', unknownCountry: "страна неизвестна", noSynopsis: "На Letterboxd нет описания.", matchOf: "совпадение {i} из {n}",
         pick: "ДРУГОЙ ФИЛЬМ", diaryEmpty: "[дневник пуст]", diaryErr: "[ошибка загрузки дневника с letterboxd]",
         updated: "обновлено", commit: "коммит", source: "исходники",
-        count: "ник {a}/{b} · сообщение {c}/{d}", unavailable: "[недоступно]", captcha: "сначала пройди капчу", failed: "ошибка", sentOk: "отправлено ✓",
         history: "последние 24 ч"
     }
 };

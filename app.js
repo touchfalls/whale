@@ -29,9 +29,8 @@ const CONFIG = {
     letterboxdUsername: "touchfalls",
     recentFilmsCount: 5,
 
-    // Cloudflare Worker из папки worker/ (shoutbox.js) и публичный ключ Turnstile для окна [shoutbox]
-    shoutboxApi: "https://shoutbox.curlz.xyz",
-    turnstileSiteKey: "0x4AAAAAAFtGdMckXwpC0pjR",
+    // Cloudflare Worker с историей онлайна Minecraft-сервера
+    serverWorkerUrl: "https://shoutbox.curlz.xyz",
 
     // Репозиторий сайта на GitHub для окна [page info]
     githubRepo: "touchfalls/whale"
@@ -76,15 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const loadMore = () => {
         if (!more.open) return;
         more.removeEventListener("toggle", loadMore);
-        const turnstileOptions = {
-            sitekey: CONFIG.turnstileSiteKey,
-            language: LANG,
-            theme: document.documentElement.dataset.theme,
-            size: window.matchMedia("(max-width: 380px)").matches ? "compact" : "normal"
-        };
         fetchRecentFilms();
-        setupShoutbox(turnstileOptions);
-        setupLetterbox(turnstileOptions);
     };
     more.addEventListener("toggle", loadMore);
 
@@ -209,7 +200,7 @@ async function renderMcHistory() {
     const box = document.getElementById("mc-history");
     if (!box) return;
     try {
-        const res = await fetch(`${CONFIG.shoutboxApi}/mc-history`, withTimeout());
+        const res = await fetch(`${CONFIG.serverWorkerUrl}/mc-history`, withTimeout());
         if (!res.ok) throw new Error(res.status);
         const rows = await res.json();
         if (rows.length < 2) return; // пока мало точек, график не рисуем
@@ -1089,136 +1080,6 @@ async function fetchPageInfo() {
         return row;
     });
     container.prepend(...metadata);
-}
-
-/**
- * ============================================================================
- * ОКНО [shoutbox]: СООБЩЕНИЯ ПОСЕТИТЕЛЕЙ (WORKER worker/shoutbox.js)
- * ============================================================================
- */
-function setupShoutbox(turnstileOptions) {
-    const form = document.getElementById("sb-form");
-    if (!form) return;
-    const list = document.getElementById("sb-list");
-    const errorEl = document.getElementById("sb-error");
-    const submit = document.getElementById("sb-submit");
-    let widgetId = null;
-
-    try { form.nick.value = localStorage.getItem("sb-nick") || ""; } catch { /* приватный режим */ }
-
-    const countEl = document.getElementById("sb-count");
-    const updateCount = () => {
-        countEl.textContent = t("count", { a: form.nick.value.length, b: form.nick.maxLength, c: form.text.value.length, d: form.text.maxLength });
-    };
-    form.addEventListener("input", updateCount);
-    updateCount();
-
-    async function load() {
-        try {
-            const res = await fetch(CONFIG.shoutboxApi, withTimeout());
-            if (!res.ok) throw new Error(res.status);
-            const shouts = await res.json();
-            list.replaceChildren(...shouts.reverse().map(s => {
-                const row = document.createElement("p");
-                row.className = "sb-item";
-                const nick = document.createElement("span");
-                nick.className = "sb-nick";
-                nick.textContent = s.nick;
-                const time = document.createElement("time");
-                time.className = "sb-time";
-                time.textContent = new Date(s.ts * 1000).toLocaleString(LANG, { dateStyle: "short", timeStyle: "short" });
-                // textContent, не innerHTML: ник и текст пишут посторонние
-                row.append(nick, ": ", s.text, " ", time);
-                return row;
-            }));
-            list.scrollTop = list.scrollHeight;
-        } catch {
-            list.textContent = t("unavailable");
-        }
-    }
-
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        errorEl.textContent = "";
-        const token = widgetId !== null ? window.turnstile.getResponse(widgetId) : "";
-        if (!token) { errorEl.textContent = t("captcha"); return; }
-
-        submit.disabled = true;
-        try {
-            const res = await fetch(CONFIG.shoutboxApi, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nick: form.nick.value, text: form.text.value, token }),
-                ...withTimeout()
-            });
-            if (!res.ok) throw new Error((await res.json()).error || res.status);
-            try { localStorage.setItem("sb-nick", form.nick.value); } catch { /* ок */ }
-            form.text.value = "";
-            updateCount();
-            await load();
-        } catch (err) {
-            errorEl.textContent = `${t("failed")}: ${err.message}`;
-        } finally {
-            submit.disabled = false;
-            if (widgetId !== null) window.turnstile.reset(widgetId);
-        }
-    });
-
-    submit.disabled = false;
-    // Скрипт Turnstile грузится async — ждём его появления
-    const mount = setInterval(() => {
-        if (!window.turnstile) return;
-        clearInterval(mount);
-        if (turnstileOptions.sitekey) widgetId = window.turnstile.render("#sb-captcha", turnstileOptions);
-    }, 200);
-
-    load();
-    setInterval(load, 30000);
-}
-
-/**
- * ============================================================================
- * ОКНО [letterbox]: ПРИВАТНОЕ СООБЩЕНИЕ ВЛАДЕЛЬЦУ В TELEGRAM (WORKER /letterbox)
- * ============================================================================
- */
-function setupLetterbox(turnstileOptions) {
-    const form = document.getElementById("lb-form");
-    if (!form) return;
-    const status = document.getElementById("lb-status");
-    const submit = document.getElementById("lb-submit");
-    let widgetId = null;
-
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        status.textContent = "";
-        const token = widgetId !== null ? window.turnstile.getResponse(widgetId) : "";
-        if (!token) { status.textContent = t("captcha"); return; }
-
-        submit.disabled = true;
-        try {
-            const res = await fetch(`${CONFIG.shoutboxApi}/letterbox`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ text: form.text.value, token }),
-                ...withTimeout()
-            });
-            if (!res.ok) throw new Error((await res.json()).error || res.status);
-            form.text.value = "";
-            status.textContent = t("sentOk");
-        } catch (err) {
-            status.textContent = `${t("failed")}: ${err.message}`;
-        } finally {
-            submit.disabled = false;
-            if (widgetId !== null) window.turnstile.reset(widgetId);
-        }
-    });
-
-    submit.disabled = false;
-    const mount = setInterval(() => {
-        if (!window.turnstile) return;
-        clearInterval(mount);
-        if (turnstileOptions.sitekey) widgetId = window.turnstile.render("#lb-captcha", turnstileOptions);
-    }, 200);
 }
 
 /**

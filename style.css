@@ -840,45 +840,7 @@ a.info-value:hover {
 }
 
 /* ==========================================================================
-   SHOUTBOX
-   ========================================================================== */
-.sb-list {
-    max-height: 240px;
-    overflow-y: auto;
-    margin-bottom: 12px;
-    font-size: 13px;
-}
-
-.sb-item {
-    margin: 0 0 6px;
-    overflow-wrap: anywhere;
-}
-
-.sb-nick {
-    color: var(--accent);
-}
-
-.sb-time {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.sb-form {
-    display: grid;
-    grid-template-columns: 110px 1fr auto;
-    gap: 8px;
-}
-
-.sb-form .btn {
-    width: auto;
-}
-
-.sb-form .cf-turnstile {
-    grid-column: 1 / -1;
-}
-
-/* ==========================================================================
-   MINECRAFT PLAYERS, LETTERBOX, ТЕМЫ, ПАСХАЛКА
+   MINECRAFT PLAYERS, SERVER FORM, ТЕМЫ, ПАСХАЛКА
    ========================================================================== */
 .mc-players {
     display: flex;
@@ -910,17 +872,17 @@ a.info-value:hover {
     font-size: 13px;
 }
 
-.lb-form {
+.server-form {
     display: grid;
     gap: 8px;
 }
 
-.lb-form textarea {
+.server-form textarea {
     resize: vertical;
     font-family: inherit;
 }
 
-.lb-form .btn {
+.server-form .btn {
     width: auto;
     justify-self: start;
 }
@@ -1227,8 +1189,7 @@ a.info-value:hover {
         padding-block: 30px 22px;
     }
 
-    .landing-grid,
-    .home .sb-form {
+    .landing-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 
