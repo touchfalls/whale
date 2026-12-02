@@ -28,7 +28,7 @@ const I18N = {
         pick: "PICK ANOTHER FILM", diaryEmpty: "[diary is empty]", diaryErr: "[error loading diary from letterboxd]",
         updated: "updated", commit: "commit", source: "source",
         count: "nick {a}/{b} · message {c}/{d}", unavailable: "[unavailable]", captcha: "pass the captcha first", failed: "failed", sentOk: "sent ✓",
-        history: "last 24h", ghProjects: "github projects", loadingGh: "[loading repositories...]", ghErr: "[error loading repositories from github]", sortRecent: "recent", sortPopular: "popular", sortCommits: "commits", commitsN: "{n} commits"
+        history: "last 24h"
     },
     ru: {
         pageTitle: "touchfalls — модпак SE’s pack, моды и сервер Minecraft",
@@ -58,7 +58,7 @@ const I18N = {
         pick: "ДРУГОЙ ФИЛЬМ", diaryEmpty: "[дневник пуст]", diaryErr: "[ошибка загрузки дневника с letterboxd]",
         updated: "обновлено", commit: "коммит", source: "исходники",
         count: "ник {a}/{b} · сообщение {c}/{d}", unavailable: "[недоступно]", captcha: "сначала пройди капчу", failed: "ошибка", sentOk: "отправлено ✓",
-        history: "последние 24 ч", ghProjects: "проекты на github", loadingGh: "[загрузка репозиториев...]", ghErr: "[ошибка загрузки репозиториев с github]", sortRecent: "недавние", sortPopular: "популярные", sortCommits: "коммиты", commitsN: "коммитов: {n}"
+        history: "последние 24 ч"
     }
 };
 
